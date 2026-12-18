@@ -59,6 +59,25 @@ test('POST /posts without a title is rejected', async () => {
   assert.equal(res.status, 400);
 });
 
+test('POST /posts rejects malformed JSON with a valid token', async () => {
+  const res = await fetch(`${baseUrl}/posts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${TOKEN}` },
+    body: '{"title":',
+  });
+  assert.equal(res.status, 400);
+  assert.deepEqual(await res.json(), { error: 'invalid JSON body' });
+});
+
+test('POST /posts rejects a very long title that exceeds the 100 KiB body limit', async () => {
+  const maxBodyBytes = 100 * 1024;
+  const emptyPostBytes = Buffer.byteLength(JSON.stringify({ title: '' }));
+  const title = 'a'.repeat(maxBodyBytes - emptyPostBytes + 1);
+  const res = await createPost({ title }, `Bearer ${TOKEN}`);
+  assert.equal(res.status, 400);
+  assert.deepEqual(await res.json(), { error: 'invalid JSON body' });
+});
+
 test('the app refuses to start without a token', () => {
   assert.throws(() => createApp({ adminToken: '' }), /ADMIN_TOKEN/);
 });

@@ -31,6 +31,8 @@ check "POST /posts without token" 401 \
 check "POST /posts with token" 201 \
   "$(status -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
     -d '{"title":"Hello from CI"}' "$BASE_URL/posts")"
+check "POST /posts without token after authorized POST" 401 \
+  "$(status -X POST -H 'Content-Type: application/json' -d '{"title":"Hello from CI"}' "$BASE_URL/posts")"
 check "GET /posts/1" 200 "$(status "$BASE_URL/posts/1")"
 check "GET /posts/999" 404 "$(status "$BASE_URL/posts/999")"
 
